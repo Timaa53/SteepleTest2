@@ -1,7 +1,17 @@
+import 'dotenv/config'
 import Fastify from 'fastify'
+import cors from '@fastify/cors'
 
 const fastify = Fastify({
   logger: true
+})
+
+if (!process.env.CORS_ORIGIN) {
+  throw new Error('CORS_ORIGIN not defined')
+}
+
+fastify.register(cors, {
+  origin: process.env.CORS_ORIGIN
 })
 
 fastify.get('/', () => {
@@ -9,7 +19,10 @@ fastify.get('/', () => {
 })
 
 try {
-  await fastify.listen({ port: 3000 })
+  if (!process.env.PORT) {
+    throw new Error('PORT not defined')
+  }
+  await fastify.listen({ port: Number(process.env.PORT) })
 } catch (err) {
   fastify.log.error(err)
   process.exit(1)

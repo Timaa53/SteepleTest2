@@ -6,6 +6,8 @@
   "main": "src/main.ts",
   "private": true,
   "dependencies": {
+    "@fastify/cors": "9",
+    "dotenv": "^17.2.3",
     "fastify": "^4.27.0"
   },
   "devDependencies": {
@@ -21,8 +23,8 @@
   },
   "scripts": {
     "check:type": "tsc --noEmit",
+    "dev": "tsx --watch src/main.ts",
     "start": "tsx src/main.ts",
-    "start:watch": "CHOKIDAR_USEPOLLING=true tsx --watch src/main.ts src/**.ts",
     "lint": "eslint . --ext .ts --fix",
     "format": "prettier --write src/"
   }
