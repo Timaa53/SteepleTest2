@@ -12,7 +12,7 @@
 
 node_modules
 
-# Environment variables
+# Variables env
 .env
 .env.local
 .env.*.local
