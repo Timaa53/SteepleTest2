@@ -5,5 +5,13 @@
   "packageManager": "yarn@4.12.0",
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "dev": "concurrently \"yarn workspace @steeplemoovies/client dev\" \"yarn workspace @steeplemoovies/server dev\"",
+    "db:push": "yarn workspace @steeplemoovies/server drizzle-kit push"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.9.3"
+  }
 }
