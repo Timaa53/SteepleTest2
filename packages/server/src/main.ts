@@ -2,7 +2,9 @@ import 'dotenv/config'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 
-import { db } from './db/index'
+import { fastifyTRPCPlugin } from '@trpc/server/adapters/fastify'
+import { createContext } from './context'
+import { appRouter } from './router'
 
 const fastify = Fastify({
   logger: true
@@ -15,6 +17,14 @@ if (!process.env.CORS_ORIGIN) {
 fastify.register(cors, {
   origin: process.env.CORS_ORIGIN
 })
+
+fastify.register(fastifyTRPCPlugin, {
+  prefix: '/trpc',
+  trpcOptions: {
+    router: appRouter,
+    createContext,
+  }
+});
 
 fastify.get('/', () => {
   return { hello: 'world' }
