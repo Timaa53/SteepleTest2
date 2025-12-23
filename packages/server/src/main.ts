@@ -2,6 +2,8 @@ import 'dotenv/config'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 
+import { db } from './db/index'
+
 const fastify = Fastify({
   logger: true
 })
