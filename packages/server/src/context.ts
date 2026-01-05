@@ -1,7 +1,12 @@
-import { db } from './db/index'
+import { CreateFastifyContextOptions } from '@trpc/server/adapters/fastify';
+import { db } from './db';
 
-export const createContext = () => ({
-  db,
-})
+export function createContext({ req, res }: CreateFastifyContextOptions) {
+  return {
+    req,
+    res,
+    db,
+  };
+}
 
-export type Context = Awaited<ReturnType<typeof createContext>>
+export type Context = Awaited<ReturnType<typeof createContext>>;

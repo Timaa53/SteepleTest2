@@ -13,9 +13,13 @@ const fastify = Fastify({
 if (!process.env.CORS_ORIGIN) {
   throw new Error('CORS_ORIGIN not defined')
 }
+if (!process.env.PORT) {
+  throw new Error('PORT not defined in .env')
+}
 
 fastify.register(cors, {
-  origin: process.env.CORS_ORIGIN
+  origin: process.env.CORS_ORIGIN,
+  credentials: true,
 })
 
 fastify.register(fastifyTRPCPlugin, {
@@ -27,15 +31,26 @@ fastify.register(fastifyTRPCPlugin, {
 });
 
 fastify.get('/', () => {
-  return { hello: 'world' }
+  return {
+    status: 'OK',
+    message: 'Server is running'
+   }
 })
 
-try {
-  if (!process.env.PORT) {
-    throw new Error('PORT not defined')
+const start = async () => {
+  try {
+    const port = Number(process.env.PORT);
+    
+    await fastify.listen({ 
+        port, 
+        host: '0.0.0.0'
+    });
+    
+    console.log(`Server listening on http://localhost:${port}`);
+  } catch (err) {
+    fastify.log.error(err)
+    process.exit(1)
   }
-  await fastify.listen({ port: Number(process.env.PORT) })
-} catch (err) {
-  fastify.log.error(err)
-  process.exit(1)
 }
+
+start();

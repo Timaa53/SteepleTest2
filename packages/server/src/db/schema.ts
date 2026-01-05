@@ -1,41 +1,39 @@
-import { pgTable, serial, text, integer, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, integer, boolean, timestamp, index } from 'drizzle-orm/pg-core';
 
-// table films favoris
-export const favoriteMovies = pgTable(
-  'favorite_movies', {
+export const userMovies = pgTable(
+  'user_movies', 
+  {
     id: serial('id')
-      .primaryKey(),
+    .primaryKey(),
 
     tmdbId: integer('tmdb_id')
-      .notNull()
-      .unique(),
+    .notNull()
+    .unique(),
 
-    title: text('title')
-      .notNull(),
+    title: text('title'),
 
     posterPath: text('poster_path'),
-    
-    addedAt: timestamp('added_at')
-      .defaultNow()
-      .notNull(),
+
+    releaseDate: text('release_date'),
+
+    updatedAt: timestamp('updated_at')
+    .defaultNow(),
+
+    createdAt: timestamp('created_at')
+    .defaultNow(),
+
+    // Favoris
+    isFavorite: boolean('is_favorite')
+    .default(false)
+    .notNull(),
+
+    // Note
+    noteContent: text('note_content'),
+  },
+  (table) => {
+    return{
+      tmdbIndex: index('tmdb_index')
+      .on(table.tmdbId),
+    };
   }
 );
-
-// Table notes sur films
-export const moviesNotes = pgTable(
-  'movies_notes', {
-    id: serial('id')
-      .primaryKey(),
-    
-    tmdbId: integer('tmdb_id')
-      .notNull()
-      .unique(),
-
-    content: text('content')
-      .notNull(),
-
-    addedAt: timestamp('added_at')
-      .defaultNow()
-      .notNull(),
-  }  
-)

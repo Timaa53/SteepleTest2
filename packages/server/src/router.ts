@@ -1,94 +1,141 @@
-import { router, publicProcedure } from './trpc'
-import { favoriteMovies,moviesNotes } from './db/schema'
-import z from "zod"
-import { eq } from 'drizzle-orm'
+import { z } from 'zod';
+import { router, publicProcedure } from './trpc';
+import { movieService } from './services/movie.service';
+import { userMovies } from './db/schema';
+import { eq, and, or, isNull } from 'drizzle-orm';
 
 export const appRouter = router({
-  getFavorites: publicProcedure.query(async ({ ctx }) => {
-    const movies = await ctx.db
-      .select()
-      .from(favoriteMovies)
-      .leftJoin(moviesNotes,
-        eq(favoriteMovies.tmdbId,
-          moviesNotes.tmdbId
-        )
-      )
+  movie: router({
     
-    return movies;
-  }),
-
-  // Gestion table FAVORIS
-  addFavorite: publicProcedure.input(
-    z.object({
-      tmdbId: z.number(),
-      title: z.string(),
-      posterPath: z.string().nullable(),
-    })
-  ).mutation(async ({ ctx, input }) => {
-    const addMovie = await ctx.db
-      .insert(favoriteMovies)
-      .values(input)
-      .onConflictDoNothing();
-
-    return addMovie;
-  }),
-
-  removeFavorite: publicProcedure
-    .input(
-      z.object({
-        tmdbId: z.number()
-      })
-    ).mutation(async ({ ctx, input }) => {
-      const deleteMovie = await ctx.db
-        .delete(favoriteMovies)
-        .where(eq(favoriteMovies.tmdbId, input.tmdbId));
-
-      return deleteMovie;
-    }),
-
-  // Gestion NOTES PERSO
-  addMovieNote: publicProcedure
-    .input(
-      z.object({
-        tmdbId: z.number(),
-        content: z.string(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      return await ctx.db
-        .insert(moviesNotes)
-        .values({
-          tmdbId: input.tmdbId,
-          content: input.content,
+    // Appel mergedResults
+    search: publicProcedure
+      .input(
+        z.object({
+          query: z.string().min(1),
+          page: z.number().default(1),
         })
-        .onConflictDoUpdate({
-          target: moviesNotes.tmdbId,
-          set: { content: input.content },
-        });
-    }),
+      )
+      .query(async ({ input }) => {
+        return await movieService.searchMovies(input.query, input.page);
+      }),
 
-  getMovieNote: publicProcedure
-    .input(z.object({
-      tmdbId: z.number()
-    }))
-    .query(async ({ ctx, input }) => {
-      const result = await ctx.db
-        .select()
-        .from(moviesNotes)
-        .where(eq(moviesNotes.tmdbId, input.tmdbId));
+    // Gestion favoris
+    setFavorite: publicProcedure
+      .input(
+        z.object({
+          tmdbId: z.number(),
+          isFavorite: z.boolean(),
+          title: z.string(),
+          posterPath: z.string().nullable(),
+          releaseDate: z.string().nullable(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        await ctx.db
+          .insert(userMovies)
+          .values({
+            tmdbId: input.tmdbId,
+            isFavorite: input.isFavorite,
+            title: input.title,
+            posterPath: input.posterPath,
+            releaseDate: input.releaseDate,
+          })
+          .onConflictDoUpdate({
+            target: userMovies.tmdbId,
+            set: { 
+              isFavorite: input.isFavorite,
+              updatedAt: new Date(),
+            }, 
+          });
+          
+          // Supp ligne
+          if (!input.isFavorite) {
+           await ctx.db.delete(userMovies).where(
+             and(
+               eq(userMovies.tmdbId, input.tmdbId),
+               eq(userMovies.isFavorite, false),
+               or(isNull(userMovies.noteContent), eq(userMovies.noteContent, ''))
+             )
+           );
+        }
+        
+        return { success: true };
+      }),
       
-      return result[0] ?? null;
-    }),
 
-  deleteMovieNote: publicProcedure
-    .input(z.object({
-      tmdbId: z.number()
-    }))
-    .mutation(async ({ ctx, input }) => {
-      return await ctx.db
-        .delete(moviesNotes)
-        .where(eq(moviesNotes.tmdbId, input.tmdbId));
-    }),
+    // Gestion note
+    updateNote: publicProcedure
+      .input(
+        z.object({
+          tmdbId: z.number(),
+          noteContent: z.string(),
+          title: z.string(),
+          posterPath: z.string().nullable(),
+          releaseDate: z.string().nullable(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        await ctx.db
+          .insert(userMovies)
+          .values({
+            tmdbId: input.tmdbId,
+            noteContent: input.noteContent,
+            title: input.title,
+            posterPath: input.posterPath,
+            releaseDate: input.releaseDate,
+          })
+          .onConflictDoUpdate({
+            target: userMovies.tmdbId,
+            set: { 
+              noteContent: input.noteContent,
+              updatedAt: new Date(),
+            },
+          });
+
+          // Supp ligne
+          if (input.noteContent === '') {
+           await ctx.db.delete(userMovies).where(
+             and(
+               eq(userMovies.tmdbId, input.tmdbId),
+               eq(userMovies.isFavorite, false),
+               or(isNull(userMovies.noteContent), eq(userMovies.noteContent, ''))
+             )
+           );
+        }
+
+        return { success: true };
+      }),
+
+      // Liste favoris
+      getFavorites: publicProcedure
+        .input(z.object({
+            page: z.number().default(1),
+        }))
+        .query(async ({ ctx, input }) => {
+            const limit = 20;
+            const offset = (input.page - 1) * limit;
+            
+            return await ctx.db
+                .select()
+                .from(userMovies)
+                .where(eq(userMovies.isFavorite, true))
+                .limit(limit)
+                .offset(offset);
+        }),
+        
+       // Détail film
+       getById: publicProcedure
+        .input(z.number())
+        .query(async ({ ctx, input }) => {
+            const result = await ctx.db
+                .select()
+                .from(userMovies)
+                .where(eq(userMovies.tmdbId, input))
+                .limit(1);
+            
+            return result[0] || null;
+        })
+  }),
 });
 
 export type AppRouter = typeof appRouter;
