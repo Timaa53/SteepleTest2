@@ -1,32 +1,6 @@
-import { db } from '../db';
-import { userMovies } from '../db/schema';
-import { inArray, eq } from 'drizzle-orm';
 import { getGenreNames } from '../utils/genres';
-
-interface TMDBMovie {
-  id: number;
-  title: string;
-  poster_path: string;
-  release_date: string;
-  vote_average: number;
-  genre_ids: number[];
-}
-
-interface TMDBResponse {
-  results: TMDBMovie[];
-  page: number;
-  total_pages: number;
-}
-
-interface TMDBMovieDetail {
-  id: number;
-  title: string;
-  poster_path: string;
-  release_date: string;
-  vote_average: number;
-  overview: string; 
-  genres: { id: number; name: string }[];
-}
+import { TMDBResponse, TMDBMovieDetail, MovieInput } from '../interfaces/types.interface';
+import { movieRepository } from '../repositories/movie.repository';
 
 export const movieService = {
   // Recherche de films
@@ -53,10 +27,7 @@ export const movieService = {
 
     const tmdbIds = movies.map((m) => m.id);
 
-    const knownMovies = await db
-      .select()
-      .from(userMovies)
-      .where(inArray(userMovies.tmdbId, tmdbIds));
+    const knownMovies = await movieRepository.findManyByIds(tmdbIds);
 
     // Merge des infos
     const mergedResults = movies.map((apiMovie) => {
@@ -91,11 +62,7 @@ export const movieService = {
     
     const apiMovie = (await response.json()) as TMDBMovieDetail;
 
-    const localPg = await db
-      .select()
-      .from(userMovies)
-      .where(eq(userMovies.tmdbId, tmdbId))
-      .then((res) => res[0] || null);
+    const localPg = await movieRepository.findOneById(tmdbId);
 
     return {
       id: apiMovie.id,
@@ -108,5 +75,47 @@ export const movieService = {
       isFavorite: localPg ? localPg.isFavorite : false,
       personalNote: localPg ? localPg.noteContent : null,
     };
-  }
+  },
+
+  async getFavorites(page: number) {
+      const limit = 20;
+      const offset = (page - 1) * limit;
+      return await movieRepository.findFavorites(limit, offset);
+  },
+
+  async setFavorite(movie: Pick<MovieInput, 'tmdbId' | 'title' | 'posterPath'>, isFavorite: boolean) {
+    const moviePG = await movieRepository.findOneById(movie.tmdbId);
+
+    await movieRepository.upsert({
+      tmdbId: movie.tmdbId,
+      title: movie.title,
+      posterPath: movie.posterPath,
+      isFavorite: isFavorite,
+      noteContent: moviePG?.noteContent || null,
+    });
+
+    // Supp ligne DB Postgres 
+    if (!isFavorite) {
+      await movieRepository.deleteRow(movie.tmdbId);
+    }
+    return { success: true };
+  },
+
+  async updatePersonalNote(movie: Pick<MovieInput, 'tmdbId' | 'title' | 'posterPath'>, noteContent: string) {
+    const moviePG = await movieRepository.findOneById(movie.tmdbId);
+
+    await movieRepository.upsert({
+      tmdbId: movie.tmdbId,
+      title: movie.title,
+      posterPath: movie.posterPath,
+      noteContent: noteContent,
+      isFavorite: moviePG?.isFavorite || false,
+    });
+
+    // Supp ligne DB Postgres
+    if (noteContent === '') {
+      await movieRepository.deleteRow(movie.tmdbId);
+    }
+    return { success: true };
+  },
 };
