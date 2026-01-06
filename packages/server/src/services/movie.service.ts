@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { userMovies } from '../db/schema';
-import { inArray } from 'drizzle-orm';
+import { inArray, eq } from 'drizzle-orm';
+import { getGenreNames } from '../utils/genres';
 
 interface TMDBMovie {
   id: number;
@@ -15,6 +16,16 @@ interface TMDBResponse {
   results: TMDBMovie[];
   page: number;
   total_pages: number;
+}
+
+interface TMDBMovieDetail {
+  id: number;
+  title: string;
+  poster_path: string;
+  release_date: string;
+  vote_average: number;
+  overview: string; 
+  genres: { id: number; name: string }[];
 }
 
 export const movieService = {
@@ -57,6 +68,7 @@ export const movieService = {
         posterPath: apiMovie.poster_path,
         releaseDate: apiMovie.release_date,
         voteAverage: apiMovie.vote_average,
+        genres: getGenreNames(apiMovie.genre_ids || []),
         isFavorite: localPg ? localPg.isFavorite : false,
         personalNote: localPg ? localPg.noteContent : null,
       };
@@ -67,4 +79,34 @@ export const movieService = {
       totalPages: data.total_pages,
     };
   },
+
+  // Détail film par ID
+  async getMovieById(tmdbId: number) {
+    if (!process.env.TMDB_TOKEN) throw new Error('TOKEN TMDB missing');
+
+    const url = `https://api.themoviedb.org/3/movie/${tmdbId}?language=fr-FR`;
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${process.env.TMDB_TOKEN}` },
+    });
+    
+    const apiMovie = (await response.json()) as TMDBMovieDetail;
+
+    const localPg = await db
+      .select()
+      .from(userMovies)
+      .where(eq(userMovies.tmdbId, tmdbId))
+      .then((res) => res[0] || null);
+
+    return {
+      id: apiMovie.id,
+      title: apiMovie.title,
+      posterPath: apiMovie.poster_path,
+      releaseDate: apiMovie.release_date,
+      voteAverage: apiMovie.vote_average,
+      overview: apiMovie.overview,
+      genres: apiMovie.genres ? apiMovie.genres.map((g) => g.name) : [],
+      isFavorite: localPg ? localPg.isFavorite : false,
+      personalNote: localPg ? localPg.noteContent : null,
+    };
+  }
 };

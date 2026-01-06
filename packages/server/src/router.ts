@@ -28,6 +28,7 @@ export const appRouter = router({
           title: z.string(),
           posterPath: z.string().nullable(),
           releaseDate: z.string().nullable(),
+          genres: z.array(z.string()),
         })
       )
       .mutation(async ({ ctx, input }) => {
@@ -39,6 +40,7 @@ export const appRouter = router({
             title: input.title,
             posterPath: input.posterPath,
             releaseDate: input.releaseDate,
+            genres: input.genres,
           })
           .onConflictDoUpdate({
             target: userMovies.tmdbId,
@@ -72,6 +74,7 @@ export const appRouter = router({
           title: z.string(),
           posterPath: z.string().nullable(),
           releaseDate: z.string().nullable(),
+          genres: z.array(z.string()),
         })
       )
       .mutation(async ({ ctx, input }) => {
@@ -83,6 +86,7 @@ export const appRouter = router({
             title: input.title,
             posterPath: input.posterPath,
             releaseDate: input.releaseDate,
+            genres: input.genres,
           })
           .onConflictDoUpdate({
             target: userMovies.tmdbId,
@@ -92,7 +96,7 @@ export const appRouter = router({
             },
           });
 
-          // Supp ligne
+          // Supp ligne DB postgres
           if (input.noteContent === '') {
            await ctx.db.delete(userMovies).where(
              and(
@@ -126,14 +130,8 @@ export const appRouter = router({
        // Détail film
        getById: publicProcedure
         .input(z.number())
-        .query(async ({ ctx, input }) => {
-            const result = await ctx.db
-                .select()
-                .from(userMovies)
-                .where(eq(userMovies.tmdbId, input))
-                .limit(1);
-            
-            return result[0] || null;
+        .query(async ({ input }) => {
+            return await movieService.getMovieById(input);
         })
   }),
 });

@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, boolean, timestamp, index } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, integer, boolean, timestamp, index, json } from 'drizzle-orm/pg-core';
 
 export const userMovies = pgTable(
   'user_movies', 
@@ -21,6 +21,8 @@ export const userMovies = pgTable(
 
     createdAt: timestamp('created_at')
     .defaultNow(),
+
+    genres: json('genres').$type<string[]>().default([]),
 
     // Favoris
     isFavorite: boolean('is_favorite')
