@@ -2,6 +2,15 @@ import { getGenreNames } from '../utils/genres';
 import { TMDBResponse, TMDBMovieDetail, MovieInput } from '../interfaces/types.interface';
 import { movieRepository } from '../repositories/movie.repository';
 
+const extractMovieData = (movie: MovieInput) => ({
+  tmdbId: movie.tmdbId,
+  title: movie.title,
+  posterPath: movie.posterPath,
+  releaseDate: movie.releaseDate,
+  voteAverage: movie.voteAverage,
+  genres: movie.genres,
+});
+
 export const movieService = {
   // Recherche de films
   async searchMovies(query: string, page: number = 1) {
@@ -83,13 +92,11 @@ export const movieService = {
       return await movieRepository.findFavorites(limit, offset);
   },
 
-  async setFavorite(movie: Pick<MovieInput, 'tmdbId' | 'title' | 'posterPath'>, isFavorite: boolean) {
+  async setFavorite(movie: MovieInput, isFavorite: boolean) {
     const moviePG = await movieRepository.findOneById(movie.tmdbId);
 
     await movieRepository.upsert({
-      tmdbId: movie.tmdbId,
-      title: movie.title,
-      posterPath: movie.posterPath,
+      ...extractMovieData(movie),
       isFavorite: isFavorite,
       noteContent: moviePG?.noteContent || null,
     });
@@ -101,13 +108,11 @@ export const movieService = {
     return { success: true };
   },
 
-  async updatePersonalNote(movie: Pick<MovieInput, 'tmdbId' | 'title' | 'posterPath'>, noteContent: string) {
+  async updatePersonalNote(movie: MovieInput, noteContent: string) {
     const moviePG = await movieRepository.findOneById(movie.tmdbId);
 
     await movieRepository.upsert({
-      tmdbId: movie.tmdbId,
-      title: movie.title,
-      posterPath: movie.posterPath,
+      ...extractMovieData(movie),
       noteContent: noteContent,
       isFavorite: moviePG?.isFavorite || false,
     });

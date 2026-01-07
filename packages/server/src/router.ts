@@ -7,6 +7,9 @@ const MovieWriteSchema = z.object({
   tmdbId: z.number(),
   title: z.string(),
   posterPath: z.string().nullable(),
+  releaseDate: z.string().nullable(),
+  voteAverage: z.number(), 
+  genres: z.array(z.string()),
 });
 
 export const appRouter = router({

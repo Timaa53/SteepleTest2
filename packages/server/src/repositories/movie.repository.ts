@@ -39,6 +39,9 @@ export const movieRepository = {
             noteContent: data.noteContent,
             title: data.title,
             posterPath: data.posterPath,
+            releaseDate: data.releaseDate,
+            voteAverage: data.voteAverage,
+            genres: data.genres,
             updatedAt: new Date() 
         },
       });
