@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, boolean, timestamp, index, json } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, integer, boolean, timestamp, index, json, real } from 'drizzle-orm/pg-core';
 
 export const userMovies = pgTable(
   'user_movies', 
@@ -15,6 +15,8 @@ export const userMovies = pgTable(
     posterPath: text('poster_path'),
 
     releaseDate: text('release_date'),
+
+    voteAverage: real('vote_average'),
 
     updatedAt: timestamp('updated_at')
     .defaultNow(),
