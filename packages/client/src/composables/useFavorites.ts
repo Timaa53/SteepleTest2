@@ -1,40 +1,52 @@
-import { ref } from 'vue'
-import { trpc } from '../trpc'
+import { ref } from 'vue';
+import { trpcClient } from '../api/trpc';
+import type { inferRouterOutputs } from '@trpc/server';
+import type { AppRouter } from '../../../server/src/router';
+import type { MovieInput } from '../../../server/src/interfaces/types.interface';
+
+type RouterOutput = inferRouterOutputs<AppRouter>;
+type MovieFavorite = RouterOutput['movie']['getFavorites'][0];
 
 export function useFavorites() {
-  const isLoading = ref(false)
+  const favorites = ref<MovieFavorite[]>([]);
+  const isLoading = ref(false);
+  const error = ref<string | null>(null);
 
-  // Ajouter un film
-  const addToFavorite = async (movie: {
-    tmdbId: number;
-    title: string;
-    posterPath: string | null
-  }) => {
-    isLoading.value = true
-    try {
-      await trpc.addFavorite.mutate(movie)
-    } catch (e) {
-      console.error("Erreur ajout favori", e)
-    } finally {
-      isLoading.value = false
-    }
-  }
+  // Liste favoris
+  const getFavorites = async (page: number = 1) => {
+    isLoading.value = true;
+    error.value = null;
 
-  // Supprimer un film
-  const removeFromFavorite = async (tmdbId: number) => {
-    isLoading.value = true
     try {
-      await trpc.removeFavorite.mutate({ tmdbId })
-    } catch (e) {
-      console.error("Erreur suppression favori", e)
+      const result = await trpcClient.movie.getFavorites.query({ page });
+      favorites.value = result;
+    } catch (err: any) {
+      console.error('Erreur chargement favoris:', err);
+      error.value = "Impossible de charger les favoris.";
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
+
+  // Ajout/Suppression favori
+  const setFavorite = async (movie: MovieInput, isFavorite: boolean) => {
+    try {
+      await trpcClient.movie.setFavorite.mutate({
+        ...movie,
+        isFavorite: isFavorite,
+      });
+      return true;
+    } catch (err) {
+      console.error('Erreur setFavorite:', err);
+      throw err;
+    }
+  };
 
   return {
-    addToFavorite,
-    removeFromFavorite,
-    isLoading
-  }
+    favorites,
+    isLoading,
+    error,
+    getFavorites,
+    setFavorite
+  };
 }
