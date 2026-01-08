@@ -21,10 +21,11 @@ export const appRouter = router({
         z.object({
           query: z.string().min(1),
           page: z.number().default(1),
+          year: z.number().optional(),
         })
       )
       .query(async ({ input }) => {
-        return await movieService.searchMovies(input.query, input.page);
+        return await movieService.searchMovies(input.query, input.page, input.year);
       }),
 
     // Gestion favoris

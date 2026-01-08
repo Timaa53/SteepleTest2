@@ -13,11 +13,18 @@ const extractMovieData = (movie: MovieInput) => ({
 
 export const movieService = {
   // Recherche de films
-  async searchMovies(query: string, page: number = 1) {
+  async searchMovies(query: string, page: number = 1, year?: number) {
     if (!process.env.TMDB_TOKEN) throw new Error('TOKEN TMDB missing');
 
     // Appel API TMDB
-    const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(query)}&page=${page}&language=fr-FR`;
+    const url = new URL('https://api.themoviedb.org/3/search/movie');
+
+    url.searchParams.append('query', query);
+    url.searchParams.append('page', page.toString());
+    url.searchParams.append('language', 'fr-FR');
+    if (year) {
+      url.searchParams.append('year', year.toString());
+    }
     
     const response = await fetch(url, {
       headers: {
