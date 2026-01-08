@@ -1,6 +1,6 @@
 import { db } from '../db';
 import { userMovies } from '../db/schema';
-import { inArray, eq, and, or, isNull } from 'drizzle-orm';
+import { inArray, eq, and, or, isNull, count } from 'drizzle-orm';
 
 type MovieData = typeof userMovies.$inferInsert;
 
@@ -66,5 +66,13 @@ export const movieRepository = {
       .where(eq(userMovies.isFavorite, true))
       .limit(limit)
       .offset(offset);
+  },
+
+  async countFavorites() {
+    const [result] = await db
+      .select({ value: count() })
+      .from(userMovies)
+      .where(eq(userMovies.isFavorite, true));
+    return result?.value || 0;
   }
 };

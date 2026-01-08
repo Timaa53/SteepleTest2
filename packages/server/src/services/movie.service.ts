@@ -96,7 +96,17 @@ export const movieService = {
   async getFavorites(page: number) {
       const limit = 20;
       const offset = (page - 1) * limit;
-      return await movieRepository.findFavorites(limit, offset);
+
+      // Requete favoris + totalCount
+      const [favorites, totalCount] = await Promise.all([
+        movieRepository.findFavorites(limit, offset),
+        movieRepository.countFavorites()
+      ]);
+
+      return {
+        results: favorites,
+        totalPages: Math.ceil(totalCount / limit)
+      };
   },
 
   async setFavorite(movie: MovieInput, isFavorite: boolean) {
