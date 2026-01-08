@@ -18,14 +18,14 @@ export function useMovies() {
   
 
   // Recherche films
-  const searchMovies = async (query: string, page: number = 1) => {
+  const searchMovies = async (query: string, page: number = 1, year?: number) => {
     if (!query.trim()) return;
 
     isLoading.value = true;
     error.value = null;
 
     try {
-      const response = await trpcClient.movie.search.query({ query, page });
+      const response = await trpcClient.movie.search.query({ query, page, year });
       
       movies.value = response.results;
       totalPages.value = response.totalPages;
