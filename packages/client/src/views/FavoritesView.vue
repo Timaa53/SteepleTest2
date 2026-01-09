@@ -80,7 +80,7 @@ const handleToggle = (tmdbId: number, isFav: boolean) => {
           class="pb-2 border-b-2 border-transparent text-gray-500 hover:text-white transition-colors"
           active-class="!text-white !border-red-600"
         >
-          Studio
+          Catalogue
         </RouterLink>
         
         <RouterLink 
@@ -88,7 +88,7 @@ const handleToggle = (tmdbId: number, isFav: boolean) => {
           class="pb-2 border-b-2 border-transparent text-gray-500 hover:text-white transition-colors"
           active-class="!text-white !border-red-600"
         >
-          Collection
+          Ma collection
         </RouterLink>
       </nav>
     </header>

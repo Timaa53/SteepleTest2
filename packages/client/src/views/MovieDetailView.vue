@@ -6,7 +6,7 @@ import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '../../../server/src/router';
 import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 import { useFavorites } from '@/composables/useFavorites';
-import { Loader2, ArrowLeft, Star, Calendar, Heart } from 'lucide-vue-next';
+import { Loader2, ArrowLeft, Star, Calendar, Heart, Save, Check } from 'lucide-vue-next';
 
 type RouterOutput = inferRouterOutputs<AppRouter>;
 type MovieDetail = RouterOutput['movie']['getById'];
@@ -21,6 +21,10 @@ const isLoading = ref(true);
 const isFavLoading = ref(false);
 const isFav = ref(false);
 
+const noteContent = ref('');
+const isNoteSaving = ref(false);
+const noteSaved = ref(false);
+
 
 onMounted(async () => {
   const movieId = Number(route.params.id);
@@ -32,6 +36,7 @@ onMounted(async () => {
 
     if(result) {
         isFav.value = result.isFavorite;
+        noteContent.value = result.personalNote || '';
     }
   } catch (e) {
     console.error("Erreur chargement détail", e);
@@ -66,6 +71,39 @@ const onSetFavorite = async () => {
   }
 };
 
+// Sauvegarde note perso
+const onSaveNote = async () => {
+  if (isNoteSaving.value || !movie.value) return;
+
+  isNoteSaving.value = true;
+  noteSaved.value = false;
+
+  try {
+    const payload: MovieInput = {
+      tmdbId: movie.value.id,
+      title: movie.value.title,
+      posterPath: movie.value.posterPath || null,
+      releaseDate: movie.value.releaseDate || null,
+      voteAverage: movie.value.voteAverage || 0,
+      genres: movie.value.genres || [],
+    };
+
+    await trpcClient.movie.updateNote.mutate({
+      ...payload,
+      noteContent: noteContent.value,
+    });
+
+    noteSaved.value = true;
+    setTimeout(() => {
+      noteSaved.value = false;
+    }, 3000);
+  } catch (error) {
+    console.error("Erreur sauvegarde note", error);
+  } finally {
+    isNoteSaving.value = false;
+  }
+};
+
 // Génération images
 const PosterUrl = (path: string | null) =>
   path 
@@ -96,7 +134,7 @@ const buttonBack = () => {
       >
         <ArrowLeft :size="20" />
         <span class="font-bold text-sm uppercase tracking-widest">Retour</span>
-    </button>
+      </button>
     </nav>
 
     <div v-if="isLoading" class="h-screen flex items-center justify-center">
@@ -127,6 +165,7 @@ const buttonBack = () => {
           </div>
 
           <div class="flex-1 space-y-6 animate-fade-in-up">
+            
             <h1 class="text-4xl md:text-6xl font-black uppercase leading-tight">
               {{ movie.title }}
             </h1>
@@ -137,10 +176,10 @@ const buttonBack = () => {
               class="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-all duration-200 group shrink-0"
             >
               <Heart 
-              :size="32" 
-              :stroke-width="2"
-              :fill="isFav ? 'currentColor' : 'none'"
-              :class="isFav ? 'text-red-600' : 'text-gray-400 group-hover:text-white'"
+                :size="32" 
+                :stroke-width="2"
+                :fill="isFav ? 'currentColor' : 'none'"
+                :class="isFav ? 'text-red-600' : 'text-gray-400 group-hover:text-white'"
               />
             </button>
 
@@ -170,6 +209,35 @@ const buttonBack = () => {
               <p class="text-lg leading-relaxed text-gray-100">
                 {{ movie.overview || "Aucun résumé disponible pour ce film." }}
               </p>
+            </div>
+
+            <div class="pt-6 border-t border-white/10">
+              <h3 class="text-lg font-bold text-gray-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+                Ma Note Personnelle
+                <span v-if="noteSaved" class="text-green-500 text-xs normal-case flex items-center gap-1 animate-pulse">
+                  <Check :size="14" /> Sauvegardé
+                </span>
+              </h3>
+              
+              <div class="relative group">
+                <textarea 
+                  v-model="noteContent"
+                  placeholder="Ma note personnelle sur ce film..."
+                  class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-red-600 focus:bg-white/10 transition-all duration-300 min-h-[120px] resize-none"
+                ></textarea>
+                
+                <div class="absolute bottom-4 right-4">
+                  <button 
+                    @click="onSaveNote"
+                    :disabled="isNoteSaving"
+                    class="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-red-900/20"
+                  >
+                    <Loader2 v-if="isNoteSaving" class="animate-spin" :size="16" />
+                    <Save v-else :size="16" />
+                    {{ isNoteSaving ? 'Sauvegarde...' : 'Enregistrer' }}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
