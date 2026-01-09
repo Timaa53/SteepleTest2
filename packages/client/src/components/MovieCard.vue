@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Heart, Star } from 'lucide-vue-next';
 import { useFavorites } from '../composables/useFavorites';
 import type { MovieInput } from '../../../server/src/interfaces/types.interface';
+import { useRouter } from 'vue-router';
 
 const emit = defineEmits<{
   (e: 'change', isFav: boolean): void
@@ -12,6 +13,7 @@ const props = defineProps<{
   movie: any; // à typer plus tard
 }>();
 
+const router = useRouter();
 const { setFavorite } = useFavorites();
 const isLoading = ref(false);
 const isFav = ref(props.movie.isFavorite || false);
@@ -29,6 +31,15 @@ const posterUrl = computed(() =>
 
 const formatRating = (n: number) => Math.round(n * 10) / 10;
 const getYear = (d: string) => d.split('-')[0];
+
+const movieDetail = () => {
+  const id = props.movie.tmdbId || props.movie.id;
+  
+  router.push({ 
+    name: 'movie-detail', 
+    params: { id: id } 
+  });
+};
 
 const onSetFavorite = async () => {
   if (isLoading.value) return;
@@ -60,7 +71,9 @@ const onSetFavorite = async () => {
 </script>
 
 <template>
-  <div class="relative w-[220px] h-[330px] bg-black overflow-hidden group/card shadow-lg shadow-black/50 transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/70">
+  <div
+  @click="movieDetail"
+  class="relative w-[220px] h-[330px] bg-black overflow-hidden group/card shadow-lg shadow-black/50 transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/70">
     
     <img 
       v-if="posterUrl"
