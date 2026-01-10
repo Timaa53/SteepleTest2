@@ -103,8 +103,14 @@ export const movieService = {
         movieRepository.countFavorites()
       ]);
 
+      // PersonalNote = noteContent
+      const formattedFavorites = favorites.map((fav) => ({
+        ...fav,
+        personalNote: fav.noteContent,
+      }));
+
       return {
-        results: favorites,
+        results: formattedFavorites,
         totalPages: Math.ceil(totalCount / limit)
       };
   },
