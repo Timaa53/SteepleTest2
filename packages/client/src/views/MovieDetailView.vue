@@ -56,7 +56,7 @@ const onSetFavorite = async () => {
     const payload: MovieInput = {
       tmdbId: movie.value.id,
       title: movie.value.title,
-      posterPath: movie.value.posterPath,
+      posterPath: movie.value.posterPath || null,
       releaseDate: movie.value.releaseDate || null,
       voteAverage: movie.value.voteAverage || 0,
       genres: movie.value.genres || [],
@@ -165,7 +165,6 @@ const buttonBack = () => {
           </div>
 
           <div class="flex-1 space-y-6 animate-fade-in-up">
-            
             <h1 class="text-4xl md:text-6xl font-black uppercase leading-tight">
               {{ movie.title }}
             </h1>
@@ -221,7 +220,7 @@ const buttonBack = () => {
               
               <div class="relative group">
                 <textarea 
-                  v-model="noteContent"
+                  v-model.trim="noteContent"
                   placeholder="Ma note personnelle sur ce film..."
                   class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-red-600 focus:bg-white/10 transition-all duration-300 min-h-[120px] resize-none"
                 ></textarea>

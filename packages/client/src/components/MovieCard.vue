@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Heart, Star } from 'lucide-vue-next';
+import { Heart, Star, MessageSquareQuote } from 'lucide-vue-next';
 import { useFavorites } from '../composables/useFavorites';
 import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 import { useRouter } from 'vue-router';
@@ -21,6 +21,10 @@ const isFav = ref(props.movie.isFavorite || false);
 // Synchro isFav et props
 watch(() => props.movie.isFavorite, (isFavUpdated) => {
   isFav.value = isFavUpdated;
+});
+
+const hasNote = computed(() => {
+  return props.movie.personalNote && props.movie.personalNote.trim().length > 0;
 });
 
 const posterUrl = computed(() => 
@@ -83,6 +87,18 @@ const onSetFavorite = async () => {
       loading="lazy"
     />
     <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-70 group-hover/card:opacity-90 transition-opacity duration-300"></div>
+
+    <div 
+      v-if="hasNote" 
+      class="absolute top-3 left-3 z-10 bg-blue-600/80 backdrop-blur-sm p-1.5 rounded-lg shadow-lg"
+      title="Vous avez écrit une note sur ce film"
+    >
+      <MessageSquareQuote 
+        :size="16" 
+        class="text-white" 
+        :stroke-width="2"
+      />
+    </div>
 
     <button 
       @click.stop="onSetFavorite"
