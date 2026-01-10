@@ -6,7 +6,7 @@ import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '../../../server/src/router';
 import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 import { useFavorites } from '@/composables/useFavorites';
-import { Loader2, ArrowLeft, Star, Calendar, Heart, Save, Check } from 'lucide-vue-next';
+import { Loader2, ArrowLeft, Star, Calendar, Heart, Save, Check, Trash2 } from 'lucide-vue-next';
 
 type RouterOutput = inferRouterOutputs<AppRouter>;
 type MovieDetail = RouterOutput['movie']['getById'];
@@ -102,6 +102,14 @@ const onSaveNote = async () => {
   } finally {
     isNoteSaving.value = false;
   }
+};
+
+const onDeleteNote = async () => {
+  if (!confirm("Supprimer la note sur ce film ?")) return;
+
+  noteContent.value = '';
+
+  await onSaveNote();
 };
 
 // Génération images
@@ -224,8 +232,18 @@ const buttonBack = () => {
                   placeholder="Ma note personnelle sur ce film..."
                   class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-red-600 focus:bg-white/10 transition-all duration-300 min-h-[120px] resize-none"
                 ></textarea>
-                
-                <div class="absolute bottom-4 right-4">
+
+                <div class="absolute bottom-4 right-4 flex items-center gap-2">
+                  <button 
+                    v-if="noteContent.trim().length > 0"
+                    @click="onDeleteNote"
+                    :disabled="isNoteSaving"
+                    class="p-2.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-500 transition-all duration-300"
+                    title="Supprimer ma note"
+                  >
+                    <Trash2 :size="18" />
+                  </button>
+
                   <button 
                     @click="onSaveNote"
                     :disabled="isNoteSaving"
