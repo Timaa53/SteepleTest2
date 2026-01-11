@@ -2,8 +2,9 @@
 import { ref } from 'vue';
 import { useMovies } from '../composables/useMovies';
 import MovieCard from '../components/MovieCard.vue';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { Search } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
+import AppPagination from '@/components/pagination/AppPagination.vue';
 
 const { searchMovies, movies, isLoading, error, totalPages } = useMovies();
 
@@ -24,18 +25,9 @@ const onSearch = async () => {
 
 // Changement de page
 const changePage = async (newPage: number) => {
-  if (newPage < 1 || (totalPages.value && newPage > totalPages.value) || isLoading.value)
-  return;
-  
   currentPage.value = newPage;
-
   const yearToSend = searchYear.value ? parseInt(searchYear.value) : undefined;
   await searchMovies(searchQuery.value, newPage, yearToSend);
-  
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  });
 };
 
 // Reset recherche
@@ -138,29 +130,12 @@ const resetSearch = () => {
             />
           </div>
 
-          <div class="flex justify-center items-center gap-4 mt-20">
-            <button 
-              @click="changePage(currentPage - 1)"
-              :disabled="currentPage === 1 || isLoading"
-              class="flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 rounded-full hover:bg-white/10 hover:border-red-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-white group"
-            >
-              <ChevronLeft :size="20" class="group-hover:-translate-x-1 transition-transform" /> 
-              <span class="hidden sm:inline">Précédent</span>
-            </button>
-
-            <span class="text-gray-400 font-mono bg-black/50 px-4 py-2 rounded-lg border border-white/5">
-              {{ currentPage }} <span v-if="totalPages" class="text-gray-600">/ {{ totalPages }}</span>
-            </span>
-
-            <button 
-              @click="changePage(currentPage + 1)"
-              :disabled="(totalPages && currentPage >= totalPages) || isLoading"
-              class="flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 rounded-full hover:bg-white/10 hover:border-red-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 text-white group"
-            >
-              <span class="hidden sm:inline">Suivant</span>
-              <ChevronRight :size="20" class="group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
+          <AppPagination
+            :current-page="currentPage"
+            :total-pages="totalPages || 0"
+            :is-loading="isLoading"
+            @page-change="changePage"
+          />
         </div>
 
         <div v-else-if="hasSearched && !isLoading" class="text-center my-32">

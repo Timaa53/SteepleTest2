@@ -5,8 +5,9 @@ import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '../../../server/src/router';
 import MovieCard from '../components/MovieCard.vue';
 import { RouterLink } from 'vue-router';
-import { Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
+import AppPagination from '@/components/pagination/AppPagination.vue';
 
 type RouterOutput = inferRouterOutputs<AppRouter>;
 type FavoriteMovie = RouterOutput['movie']['getFavorites']['results'][0];
@@ -40,14 +41,8 @@ onMounted(async () => {
 
 // Changement de page
 const changePage = async (newPage: number) => {
-  if (newPage < 1 || (totalPages.value > 0 && newPage > totalPages.value) || isLoading.value)
-  return;
-  
   currentPage.value = newPage;
-
   await loadFavorites(newPage);
-  
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 // Supp favoris réactif
@@ -122,28 +117,13 @@ const onRemoveFavorite = (movie: FavoriteMovie, isFav: boolean) => {
           />
         </div>
 
-        <div class="flex justify-center items-center gap-4 mt-16">
-          <button 
-            @click="changePage(currentPage - 1)"
-            :disabled="currentPage === 1 || isLoading"
-            class="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-white"
-          >
-            <ChevronLeft :size="20" /> Précédent
-          </button>
-
-          <span class="text-gray-400 font-mono">
-            Page {{ currentPage }} <span v-if="totalPages > 0">/ {{ totalPages }}</span>
-          </span>
-
-          <button 
-            @click="changePage(currentPage + 1)"
-            :disabled="(totalPages > 0 && currentPage >= totalPages) || isLoading"
-            class="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-white"
-          >
-            Suivant <ChevronRight :size="20" />
-          </button>
+        <AppPagination
+          :current-page="currentPage"
+          :total-pages="totalPages"
+          :is-loading="isLoading"
+          @page-change="changePage"
+        />
         </div>
-      </div>
     </main>
   </div>
 </template>
