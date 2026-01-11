@@ -8,6 +8,8 @@ import { RouterLink } from 'vue-router';
 import { Loader2 } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
 import AppPagination from '@/components/pagination/AppPagination.vue';
+import AppHeader from '@/components/header/AppHeader.vue';
+import App from '@/App.vue';
 
 type RouterOutput = inferRouterOutputs<AppRouter>;
 type FavoriteMovie = RouterOutput['movie']['getFavorites']['results'][0];
@@ -62,34 +64,7 @@ const onRemoveFavorite = (movie: FavoriteMovie, isFav: boolean) => {
 <template>
   <div class="max-w-6xl mx-auto px-4 py-12">
     
-    <header class="text-center mb-16">
-      <RouterLink
-        to="/"
-        class="inline-block hover:scale-105 transition-transform duration-300"
-      >
-        <h1 class="text-4xl md:text-5xl font-bold tracking-[0.2em] uppercase text-white mb-6">
-          CinéSteeple
-        </h1>
-      </RouterLink>
-      
-      <nav class="flex justify-center gap-12 text-sm font-bold tracking-[0.3em] uppercase">
-        <RouterLink 
-          to="/" 
-          class="pb-2 border-b-2 border-transparent text-gray-500 hover:text-white transition-colors"
-          active-class="!text-white !border-red-600"
-        >
-          Catalogue
-        </RouterLink>
-        
-        <RouterLink 
-          to="/favorites" 
-          class="pb-2 border-b-2 border-transparent text-gray-500 hover:text-white transition-colors"
-          active-class="!text-white !border-red-600"
-        >
-          Ma collection
-        </RouterLink>
-      </nav>
-    </header>
+    <AppHeader />
 
     <main>
       <div class="mb-8 border-l-4 border-red-600 pl-4">
@@ -123,7 +98,7 @@ const onRemoveFavorite = (movie: FavoriteMovie, isFav: boolean) => {
           :is-loading="isLoading"
           @page-change="changePage"
         />
-        </div>
+      </div>
     </main>
   </div>
 </template>

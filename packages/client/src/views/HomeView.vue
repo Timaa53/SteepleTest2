@@ -5,6 +5,8 @@ import MovieCard from '../components/MovieCard.vue';
 import { Search } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
 import AppPagination from '@/components/pagination/AppPagination.vue';
+import AppHeader from '@/components/header/AppHeader.vue';
+import App from '@/App.vue';
 
 const { searchMovies, movies, isLoading, error, totalPages } = useMovies();
 
@@ -52,35 +54,8 @@ const resetSearch = () => {
     </div>
 
     <div class="relative z-10 max-w-6xl mx-auto px-4 py-12">
-      
-      <header class="text-center mb-16">
-        <RouterLink
-          to="/"
-          @click="resetSearch"
-          class="inline-block hover:scale-105 transition-transform duration-300 group"
-        >
-          <h1 class="text-4xl md:text-6xl font-black tracking-tighter uppercase text-white mb-2 group-hover:text-red-600 transition-colors duration-300">
-            CinéSteeple
-          </h1>
-        </RouterLink>
 
-        <nav class="flex justify-center gap-12 text-sm font-bold tracking-[0.2em] uppercase mt-8">
-          <RouterLink 
-            to="/" 
-            class="pb-2 border-b-2 border-red-600 text-white"
-          >
-            Catalogue
-          </RouterLink>
-          
-          <RouterLink 
-            to="/favorites" 
-            class="pb-2 border-b-2 border-transparent text-gray-500 hover:text-white transition-colors"
-            active-class="!text-white !border-red-600"
-          >
-            Ma collection
-          </RouterLink>
-        </nav>
-      </header>
+      <AppHeader @logoClick="resetSearch" />
 
       <div class="max-w-2xl mx-auto mb-24 shadow-2xl shadow-black/50 rounded-xl overflow-hidden backdrop-blur-md bg-black/40 border border-white/10">
         <div class="flex items-center w-full transition-all duration-300 focus-within:bg-white/5">
