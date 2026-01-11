@@ -7,6 +7,7 @@ import type { AppRouter } from '../../../server/src/router';
 import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 import { useFavorites } from '@/composables/useFavorites';
 import { Loader2, ArrowLeft, Star, Calendar, Heart, Save, Check, Trash2 } from 'lucide-vue-next';
+import { getPosterUrl, formatRating, getYear, getMovieId } from '@/utils/movie.formatters';
 
 type RouterOutput = inferRouterOutputs<AppRouter>;
 type MovieDetail = RouterOutput['movie']['getById'];
@@ -54,7 +55,7 @@ const onSetFavorite = async () => {
 
   try {
     const payload: MovieInput = {
-      tmdbId: movie.value.id,
+      tmdbId: getMovieId(movie.value),
       title: movie.value.title,
       posterPath: movie.value.posterPath || null,
       releaseDate: movie.value.releaseDate || null,
@@ -80,7 +81,7 @@ const onSaveNote = async () => {
 
   try {
     const payload: MovieInput = {
-      tmdbId: movie.value.id,
+      tmdbId: getMovieId(movie.value),
       title: movie.value.title,
       posterPath: movie.value.posterPath || null,
       releaseDate: movie.value.releaseDate || null,
@@ -111,16 +112,6 @@ const onDeleteNote = async () => {
 
   await onSaveNote();
 };
-
-// Génération images
-const PosterUrl = (path: string | null) =>
-  path 
-    ? `https://image.tmdb.org/t/p/w500${path}`
-    : undefined;
-const backgroundPosterUrl = (path: string | null) =>
-  path
-    ? `https://image.tmdb.org/t/p/original${path}`
-    : undefined;
 
 // Bouton retour
 const buttonBack = () => {
@@ -153,8 +144,7 @@ const buttonBack = () => {
       
       <div class="absolute inset-0 h-[70vh] w-full">
         <img 
-          v-if="movie.posterPath" 
-          :src="backgroundPosterUrl(movie.posterPath)" 
+          :src="getPosterUrl(movie.posterPath, 'original')" 
           class="w-full h-full object-cover opacity-30" 
           alt="Backdrop"
         />
@@ -166,7 +156,7 @@ const buttonBack = () => {
           
           <div class="w-full md:w-[350px] shrink-0 rounded-xl overflow-hidden shadow-2xl shadow-black/80 rotate-1 hover:rotate-0 transition-transform duration-500">
             <img
-              :src="PosterUrl(movie.posterPath)"
+              :src="getPosterUrl(movie.posterPath, 'w500')"
               :alt="movie.title"
               class="w-full h-auto"
             />
@@ -193,11 +183,11 @@ const buttonBack = () => {
             <div class="flex flex-wrap gap-4 text-sm font-bold tracking-widest text-gray-300 uppercase">
               <span v-if="movie.releaseDate" class="flex items-center gap-2">
                 <Calendar :size="16" />
-                {{ movie.releaseDate.split('-')[0] }}
+                {{ getYear(movie.releaseDate) }}
               </span>
               <span v-if="movie.voteAverage" class="flex items-center gap-2 text-yellow-500">
                 <Star :size="16" fill="currentColor" />
-                {{ Math.round(movie.voteAverage * 10) / 10 }}/10
+                {{ formatRating(movie.voteAverage) }}/10
               </span>
             </div>
 

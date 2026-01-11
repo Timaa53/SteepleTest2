@@ -6,6 +6,7 @@ import type { AppRouter } from '../../../server/src/router';
 import MovieCard from '../components/MovieCard.vue';
 import { RouterLink } from 'vue-router';
 import { Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { getMovieId } from '@/utils/movie.formatters';
 
 type RouterOutput = inferRouterOutputs<AppRouter>;
 type FavoriteMovie = RouterOutput['movie']['getFavorites']['results'][0];
@@ -50,9 +51,11 @@ const changePage = async (newPage: number) => {
 };
 
 // Supp favoris réactif
-const handleToggle = (tmdbId: number, isFav: boolean) => {
+const onRemoveFavorite = (movie: FavoriteMovie, isFav: boolean) => {
   if (!isFav) {
-    favorites.value = favorites.value.filter(m => m.tmdbId !== tmdbId);
+    const idToRemove = getMovieId(movie);
+    favorites.value = favorites.value.filter(m => getMovieId(m) !== idToRemove);
+
     // Supp dernier film currentPage
     if (favorites.value.length === 0 && currentPage.value > 1) {
       changePage(currentPage.value - 1);
@@ -113,9 +116,9 @@ const handleToggle = (tmdbId: number, isFav: boolean) => {
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8 justify-items-center animate-fade-in">
           <MovieCard 
             v-for="movie in favorites" 
-            :key="movie.tmdbId" 
+            :key="getMovieId(movie)" 
             :movie="movie" 
-            @change="(newState) => handleToggle(movie.tmdbId, newState)"
+            @change="(newState) => onRemoveFavorite(movie, newState)"
           />
         </div>
 
