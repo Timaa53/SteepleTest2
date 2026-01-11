@@ -6,7 +6,6 @@ import { Search } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
 import AppPagination from '@/components/pagination/AppPagination.vue';
 import AppHeader from '@/components/header/AppHeader.vue';
-import App from '@/App.vue';
 
 const { searchMovies, movies, isLoading, error, totalPages } = useMovies();
 
