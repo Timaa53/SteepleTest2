@@ -2,8 +2,9 @@
 import { computed, ref, watch } from 'vue';
 import { Heart, Star, MessageSquareQuote } from 'lucide-vue-next';
 import { useFavorites } from '../composables/useFavorites';
-import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 import { useRouter } from 'vue-router';
+import { getPosterUrl, formatRating, getYear, getMovieId } from '@/utils/movie.formatters';
+import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 
 const emit = defineEmits<{
   (e: 'change', isFav: boolean): void
@@ -28,20 +29,13 @@ const hasNote = computed(() => {
 });
 
 const posterUrl = computed(() => 
-  props.movie.posterPath 
-    ? `https://image.tmdb.org/t/p/w500${props.movie.posterPath}` 
-    : null
+  getPosterUrl(props.movie.posterPath)
 );
 
-const formatRating = (n: number) => Math.round(n * 10) / 10;
-const getYear = (d: string) => d.split('-')[0];
-
 const movieDetail = () => {
-  const id = props.movie.tmdbId || props.movie.id;
-  
   router.push({ 
     name: 'movie-detail', 
-    params: { id: id } 
+    params: { id: getMovieId(props.movie) } 
   });
 };
 
