@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useMovies } from '../composables/useMovies';
 import MovieCard from '../components/MovieCard.vue';
 import { Search } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
 import AppPagination from '@/components/pagination/AppPagination.vue';
 import AppHeader from '@/components/header/AppHeader.vue';
+
+const router = useRouter();
+const route = useRoute();
 
 const { searchMovies, movies, isLoading, error, totalPages } = useMovies();
 
@@ -16,28 +20,58 @@ const searchYear = ref('');
 
 // Recherche de films
 const onSearch = async () => {
-  if (!searchQuery.value.trim() || isLoading.value) return;
-  hasSearched.value = true;
-  currentPage.value = 1;
+  if (!searchQuery.value.trim()) return;
 
-  const yearToSend = searchYear.value ? parseInt(searchYear.value) : undefined;
-  await searchMovies(searchQuery.value, 1, yearToSend);
+  router.push({
+    query: {
+      q: searchQuery.value,
+      year: searchYear.value || undefined,
+      page: 1
+    }
+  });
 };
 
 // Changement de page
 const changePage = async (newPage: number) => {
-  currentPage.value = newPage;
-  const yearToSend = searchYear.value ? parseInt(searchYear.value) : undefined;
-  await searchMovies(searchQuery.value, newPage, yearToSend);
+  router.push({
+    query: {
+      ...route.query,
+      page: newPage
+    }
+  });
 };
 
 // Reset recherche
 const resetSearch = () => {
-  searchQuery.value = '';
-  searchYear.value = '';
-  hasSearched.value = false;
-  movies.value = [];
+  router.push({
+    query: {}
+  });
 };
+
+watch(
+  () => route.query,
+  async (newQuery) => {
+    const q = (newQuery.q as string) || '';
+    const year = (newQuery.year as string) || '';
+    const page = Number(newQuery.page) || 1;
+
+    searchQuery.value = q;
+    searchYear.value = year;
+    currentPage.value = page;
+
+    if (q) {
+      hasSearched.value = true;
+      const yearNum = year ? Number(year) : undefined;
+
+      await searchMovies(q, page, yearNum);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      hasSearched.value = false;
+      movies.value = [];
+    }
+  }, { immediate: true }
+);
 </script>
 
 <template>
@@ -54,7 +88,7 @@ const resetSearch = () => {
 
     <div class="relative z-10 max-w-6xl mx-auto px-4 py-12">
 
-      <AppHeader @logoClick="resetSearch" />
+      <AppHeader @logo-click="resetSearch" />
 
       <div class="max-w-2xl mx-auto mb-24 shadow-2xl shadow-black/50 rounded-xl overflow-hidden backdrop-blur-md bg-black/40 border border-white/10">
         <div class="flex items-center w-full transition-all duration-300 focus-within:bg-white/5">

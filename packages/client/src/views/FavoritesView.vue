@@ -1,50 +1,55 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, watch } from 'vue';
 import { trpcClient } from '@/api/trpc';
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '../../../server/src/router';
 import MovieCard from '../components/MovieCard.vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { Loader2 } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
 import AppPagination from '@/components/pagination/AppPagination.vue';
 import AppHeader from '@/components/header/AppHeader.vue';
 
+const route = useRoute();
+const router = useRouter();
+
 type RouterOutput = inferRouterOutputs<AppRouter>;
 type FavoriteMovie = RouterOutput['movie']['getFavorites']['results'][0];
 
 const favorites = ref<FavoriteMovie[]>([]);
-const isLoading = ref(true);
-
-const currentPage = ref(1);
+const isLoading = ref(false);
 const totalPages = ref(0);
 
-// Fonction de chargement
-const loadFavorites = async (page: number) => {
-  isLoading.value = true;
-  try {
-    const response = await trpcClient.movie.getFavorites.query({ page });
-    
-    favorites.value = response.results;
-    totalPages.value = response.totalPages;
-    
-  } catch (e) {
-    console.error("Erreur chargement favoris", e);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// Chargement loadFavorites
-onMounted(async () => {
-  await loadFavorites(1);
-});
+const currentPage = ref(1);
 
 // Changement de page
-const changePage = async (newPage: number) => {
-  currentPage.value = newPage;
-  await loadFavorites(newPage);
+const changePage = (newPage: number) => {
+  router.push({ 
+    query: { ...route.query, page: newPage } 
+  });
 };
+
+//Watcher query.page
+watch(
+  () => route.query.page,
+  async (newPageParam) => {
+    const page = Number(newPageParam) || 1;
+    currentPage.value = page;
+    isLoading.value = true;
+
+    try{
+      const response = await trpcClient.movie.getFavorites.query({ page });
+      favorites.value = response.results;
+      totalPages.value = response.totalPages;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      console.error("Erreur chargement favoris", e);
+    } finally {
+      isLoading.value = false;
+    }
+  },{ immediate: true}
+);
 
 // Supp favoris réactif
 const onRemoveFavorite = (movie: FavoriteMovie, isFav: boolean) => {
