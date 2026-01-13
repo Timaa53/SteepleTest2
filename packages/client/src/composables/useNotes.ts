@@ -1,23 +1,14 @@
 import { ref } from 'vue';
 import { trpcClient } from '@/api/trpc';
+import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 
-// On définit un type minimal pour le film (basé sur ton MovieWriteSchema serveur)
-interface MovieInput {
-  tmdbId: number;
-  title: string;
-  posterPath: string | null;
-  releaseDate: string | null;
-  voteAverage: number;
-  genres: string[];
-}
 
 export function useNotes() {
   const isLoading = ref(false);
   const error = ref<string | null>(null);
   const myNote = ref<string>('');
 
-  // Enregistrer note
-  // ⚠️ Changement : On doit passer l'objet movie complet, pas juste l'ID
+  // Ajout/modif note perso
   const saveNote = async (movie: MovieInput) => {
     isLoading.value = true;
     error.value = null;
@@ -35,22 +26,22 @@ export function useNotes() {
     }
   };
 
-  // Charger note
-  const fetchNote = async (tmdbId: number) => {
+  // Get note sur un film précis
+  const getNote = async (tmdbId: number) => {
     myNote.value = '';
     
     try {
       const result = await trpcClient.movie.getById.query(tmdbId);
       
       if (result) {
-        myNote.value = result.personalNote || result.personalNote || ''; 
+        myNote.value = result.personalNote || ''; 
       }
     } catch (e) {
       console.error("Erreur chargement note", e);
     }
   };
 
-  // Supprimer note
+  // Supprimer une note
   const deleteNote = async (movie: MovieInput) => {
     try {
       await trpcClient.movie.updateNote.mutate({
@@ -66,7 +57,7 @@ export function useNotes() {
   return {
     myNote,
     saveNote,
-    fetchNote,
+    getNote,
     deleteNote,
     isLoading,
     error
