@@ -1,49 +1,74 @@
-import { ref } from 'vue'
-import { trpc } from '../trpc'
+import { ref } from 'vue';
+import { trpcClient } from '@/api/trpc';
+
+// On définit un type minimal pour le film (basé sur ton MovieWriteSchema serveur)
+interface MovieInput {
+  tmdbId: number;
+  title: string;
+  posterPath: string | null;
+  releaseDate: string | null;
+  voteAverage: number;
+  genres: string[];
+}
 
 export function useNotes() {
-  const isLoading = ref(false)
-  const error = ref<string | null>(null)
+  const isLoading = ref(false);
+  const error = ref<string | null>(null);
+  const myNote = ref<string>('');
 
-  // Ajout/modif note perso
-  const addNote = async (tmdbId: number, content: string) => {
-    isLoading.value = true
-    error.value = null
+  // Enregistrer note
+  // ⚠️ Changement : On doit passer l'objet movie complet, pas juste l'ID
+  const saveNote = async (movie: MovieInput) => {
+    isLoading.value = true;
+    error.value = null;
+
+    try {
+      await trpcClient.movie.updateNote.mutate({
+        ...movie,
+        noteContent: myNote.value
+      });
+    } catch (e) {
+      console.error(e);
+      error.value = "Erreur d'enregistrement";
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  // Charger note
+  const fetchNote = async (tmdbId: number) => {
+    myNote.value = '';
     
     try {
-      await trpc.addMovieNote.mutate({ tmdbId, content })
+      const result = await trpcClient.movie.getById.query(tmdbId);
+      
+      if (result) {
+        myNote.value = result.personalNote || result.personalNote || ''; 
+      }
     } catch (e) {
-      error.value = "Erreur d'enregistrement note"
-      console.error(e)
-    } finally {
-      isLoading.value = false
+      console.error("Erreur chargement note", e);
     }
-  }
+  };
 
-  // Get note sur un film précis
-  const getNote = async (tmdbId: number) => {
+  // Supprimer note
+  const deleteNote = async (movie: MovieInput) => {
     try {
-      return await trpc.getMovieNote.query({ tmdbId })
+      await trpcClient.movie.updateNote.mutate({
+        ...movie,
+        noteContent: '' 
+      });
+      myNote.value = '';
     } catch (e) {
-      console.error("Erreur de récupération de la note", e)
-      return null
+      console.error("Erreur de suppression", e);
     }
-  }
-
-  // Supprimer une note
-  const deleteNote = async (tmdbId: number) => {
-    try {
-      await trpc.deleteMovieNote.mutate({ tmdbId })
-    } catch (e) {
-      console.error("Erreur lors de la suppression", e)
-    }
-  }
+  };
 
   return {
-    addNote,
-    getNote,
+    myNote,
+    saveNote,
+    fetchNote,
     deleteNote,
     isLoading,
     error
-  }
+  };
 }

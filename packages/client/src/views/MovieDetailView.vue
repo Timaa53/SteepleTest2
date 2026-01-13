@@ -6,6 +6,8 @@ import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '../../../server/src/router';
 import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 import { useFavorites } from '@/composables/useFavorites';
+import { useNotes } from '@/composables/useNotes'; 
+
 import { Loader2, ArrowLeft, Star, Calendar, Heart, Save, Check, Trash2 } from 'lucide-vue-next';
 import { getPosterUrl, formatRating, getYear, getMovieId } from '@/utils/movie.formatters';
 
@@ -14,18 +16,17 @@ type MovieDetail = RouterOutput['movie']['getById'];
 
 const route = useRoute();
 const router = useRouter();
+
+// Composables
 const { setFavorite } = useFavorites();
+const { myNote, saveNote, deleteNote, isLoading: isNoteLoading } = useNotes();
 
 const movie = ref<MovieDetail | null>(null);
 const isLoading = ref(true);
 
 const isFavLoading = ref(false);
 const isFav = ref(false);
-
-const noteContent = ref('');
-const isNoteSaving = ref(false);
 const noteSaved = ref(false);
-
 
 onMounted(async () => {
   const movieId = Number(route.params.id);
@@ -37,7 +38,7 @@ onMounted(async () => {
 
     if(result) {
         isFav.value = result.isFavorite;
-        noteContent.value = result.personalNote || '';
+        myNote.value = result.personalNote || ''; 
     }
   } catch (e) {
     console.error("Erreur chargement détail", e);
@@ -46,71 +47,54 @@ onMounted(async () => {
   }
 });
 
+// Helper pour payload movie
+const getMoviePayload = (): MovieInput | null => {
+  if (!movie.value) return null;
+  return {
+    tmdbId: getMovieId(movie.value),
+    title: movie.value.title,
+    posterPath: movie.value.posterPath || null,
+    releaseDate: movie.value.releaseDate || null,
+    voteAverage: movie.value.voteAverage || 0,
+    genres: movie.value.genres || [],
+  };
+};
+
 const onSetFavorite = async () => {
   if (isFavLoading.value || !movie.value) return;
-
   const newState = !isFav.value;
   isFav.value = newState;
   isFavLoading.value = true;
 
   try {
-    const payload: MovieInput = {
-      tmdbId: getMovieId(movie.value),
-      title: movie.value.title,
-      posterPath: movie.value.posterPath || null,
-      releaseDate: movie.value.releaseDate || null,
-      voteAverage: movie.value.voteAverage || 0,
-      genres: movie.value.genres || [],
-    };
-
-    await setFavorite(payload, newState);
+    const payload = getMoviePayload();
+    if (payload) await setFavorite(payload, newState);
   } catch (error) {
-    console.error(error);
     isFav.value = !newState;
   } finally {
     isFavLoading.value = false;
   }
 };
 
-// Sauvegarde note perso
-const onSaveNote = async () => {
-  if (isNoteSaving.value || !movie.value) return;
+// Wrapper de sauvegarde 
+const handleSaveNote = async () => {
+  const payload = getMoviePayload();
+  if (!payload) return;
 
-  isNoteSaving.value = true;
   noteSaved.value = false;
+  
+  await saveNote(payload);
 
-  try {
-    const payload: MovieInput = {
-      tmdbId: getMovieId(movie.value),
-      title: movie.value.title,
-      posterPath: movie.value.posterPath || null,
-      releaseDate: movie.value.releaseDate || null,
-      voteAverage: movie.value.voteAverage || 0,
-      genres: movie.value.genres || [],
-    };
-
-    await trpcClient.movie.updateNote.mutate({
-      ...payload,
-      noteContent: noteContent.value,
-    });
-
-    noteSaved.value = true;
-    setTimeout(() => {
-      noteSaved.value = false;
-    }, 3000);
-  } catch (error) {
-    console.error("Erreur sauvegarde note", error);
-  } finally {
-    isNoteSaving.value = false;
-  }
+  noteSaved.value = true;
+  setTimeout(() => noteSaved.value = false, 3000);
 };
 
+// Wrapper de suppression note
 const onDeleteNote = async () => {
   if (!confirm("Supprimer la note sur ce film ?")) return;
-
-  noteContent.value = '';
-
-  await onSaveNote();
+  
+  const payload = getMoviePayload();
+  if (payload) await deleteNote(payload);
 };
 
 // Bouton retour
@@ -218,16 +202,16 @@ const buttonBack = () => {
               
               <div class="relative group">
                 <textarea 
-                  v-model.trim="noteContent"
+                  v-model.trim="myNote"
                   placeholder="Ma note personnelle sur ce film..."
                   class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-red-600 focus:bg-white/10 transition-all duration-300 min-h-[120px] resize-none"
                 ></textarea>
 
                 <div class="absolute bottom-4 right-4 flex items-center gap-2">
                   <button 
-                    v-if="noteContent.trim().length > 0"
+                    v-if="myNote.trim().length > 0"
                     @click="onDeleteNote"
-                    :disabled="isNoteSaving"
+                    :disabled="isNoteLoading"
                     class="p-2.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-500 transition-all duration-300"
                     title="Supprimer ma note"
                   >
@@ -235,13 +219,13 @@ const buttonBack = () => {
                   </button>
 
                   <button 
-                    @click="onSaveNote"
-                    :disabled="isNoteSaving"
+                    @click="handleSaveNote"
+                    :disabled="isNoteLoading"
                     class="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-red-900/20"
                   >
-                    <Loader2 v-if="isNoteSaving" class="animate-spin" :size="16" />
+                    <Loader2 v-if="isNoteLoading" class="animate-spin" :size="16" />
                     <Save v-else :size="16" />
-                    {{ isNoteSaving ? 'Sauvegarde...' : 'Enregistrer' }}
+                    {{ isNoteLoading ? 'Sauvegarde...' : 'Enregistrer' }}
                   </button>
                 </div>
               </div>

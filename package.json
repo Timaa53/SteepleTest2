@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently \"yarn workspace @steeplemoovies/client dev\" \"yarn workspace @steeplemoovies/server dev\"",
-    "db:push": "yarn workspace @steeplemoovies/server drizzle-kit push"
+    "dev": "concurrently \"yarn workspace @cinesteeple/client dev\" \"yarn workspace @cinesteeple/server dev\"",
+    "db:push": "yarn workspace @cinesteeple/server drizzle-kit push"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",

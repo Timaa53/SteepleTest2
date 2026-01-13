@@ -67,6 +67,66 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cinesteeple/client@workspace:packages/client":
+  version: 0.0.0-use.local
+  resolution: "@cinesteeple/client@workspace:packages/client"
+  dependencies:
+    "@rushstack/eslint-patch": "npm:^1.10.2"
+    "@tanstack/vue-query": "npm:^5.92.1"
+    "@trpc/client": "npm:^11.8.1"
+    "@trpc/server": "npm:^11.8.1"
+    "@tsconfig/node20": "npm:^20.1.4"
+    "@types/jsdom": "npm:^21.1.6"
+    "@types/node": "npm:^20.12.11"
+    "@vitejs/plugin-vue": "npm:^5.0.4"
+    "@vue/eslint-config-prettier": "npm:^9.0.0"
+    "@vue/eslint-config-typescript": "npm:^13.0.0"
+    "@vue/test-utils": "npm:^2.4.6"
+    "@vue/tsconfig": "npm:^0.5.1"
+    autoprefixer: "npm:^10.4.23"
+    eslint: "npm:^8.57.0"
+    eslint-plugin-vue: "npm:^9.26.0"
+    jsdom: "npm:^24.0.0"
+    lucide-vue-next: "npm:^0.562.0"
+    npm-run-all2: "npm:^6.1.2"
+    postcss: "npm:^8.5.6"
+    prettier: "npm:~3.2.5"
+    sass: "npm:^1.77.1"
+    tailwindcss: "npm:^3.4.1"
+    typescript: "npm:^5.9.3"
+    vite: "npm:^5.2.11"
+    vue: "npm:^3.3.4"
+    vue-router: "npm:^4.2.5"
+    vue-tsc: "npm:~2.0.17"
+    zod: "npm:^4.2.1"
+  languageName: unknown
+  linkType: soft
+
+"@cinesteeple/server@workspace:packages/server":
+  version: 0.0.0-use.local
+  resolution: "@cinesteeple/server@workspace:packages/server"
+  dependencies:
+    "@fastify/cors": "npm:9"
+    "@trpc/server": "npm:^11.8.1"
+    "@types/node": "npm:^20.12.11"
+    "@typescript-eslint/eslint-plugin": "npm:^7.9.0"
+    "@typescript-eslint/parser": "npm:^7.9.0"
+    dotenv: "npm:^17.2.3"
+    dotenv-cli: "npm:^11.0.0"
+    drizzle-kit: "npm:^0.31.8"
+    drizzle-orm: "npm:^0.45.1"
+    eslint: "npm:^8.57.0"
+    eslint-config-prettier: "npm:^9.1.0"
+    fastify: "npm:^4.27.0"
+    fastify-plugin: "npm:^4.0.0"
+    postgres: "npm:^3.4.7"
+    prettier: "npm:^3.2.5"
+    tsx: "npm:^4.10.2"
+    typescript: "npm:^5.9.3"
+    zod: "npm:^3.23.8"
+  languageName: unknown
+  linkType: soft
+
 "@csstools/color-helpers@npm:^5.1.0":
   version: 5.1.0
   resolution: "@csstools/color-helpers@npm:5.1.0"
@@ -1386,65 +1446,6 @@ __metadata:
   checksum: 10c0/b2aeae0c6228981c40eff7a3cf9fc1c4342f8fc7a0102d8b2b3d3f66137461b1cd2e3c22d9aa6bcde43f227c5e4e698be33ac145d356797774f212da496c0e9c
   languageName: node
   linkType: hard
-
-"@steeplemoovies/client@workspace:packages/client":
-  version: 0.0.0-use.local
-  resolution: "@steeplemoovies/client@workspace:packages/client"
-  dependencies:
-    "@rushstack/eslint-patch": "npm:^1.10.2"
-    "@tanstack/vue-query": "npm:^5.92.1"
-    "@trpc/client": "npm:^11.8.1"
-    "@trpc/server": "npm:^11.8.1"
-    "@tsconfig/node20": "npm:^20.1.4"
-    "@types/jsdom": "npm:^21.1.6"
-    "@types/node": "npm:^20.12.11"
-    "@vitejs/plugin-vue": "npm:^5.0.4"
-    "@vue/eslint-config-prettier": "npm:^9.0.0"
-    "@vue/eslint-config-typescript": "npm:^13.0.0"
-    "@vue/test-utils": "npm:^2.4.6"
-    "@vue/tsconfig": "npm:^0.5.1"
-    autoprefixer: "npm:^10.4.23"
-    eslint: "npm:^8.57.0"
-    eslint-plugin-vue: "npm:^9.26.0"
-    jsdom: "npm:^24.0.0"
-    lucide-vue-next: "npm:^0.562.0"
-    npm-run-all2: "npm:^6.1.2"
-    postcss: "npm:^8.5.6"
-    prettier: "npm:~3.2.5"
-    sass: "npm:^1.77.1"
-    tailwindcss: "npm:^3.4.1"
-    typescript: "npm:~5.4.5"
-    vite: "npm:^5.2.11"
-    vue: "npm:^3.3.4"
-    vue-router: "npm:^4.2.5"
-    vue-tsc: "npm:~2.0.17"
-    zod: "npm:^4.2.1"
-  languageName: unknown
-  linkType: soft
-
-"@steeplemoovies/server@workspace:packages/server":
-  version: 0.0.0-use.local
-  resolution: "@steeplemoovies/server@workspace:packages/server"
-  dependencies:
-    "@fastify/cors": "npm:9"
-    "@trpc/server": "npm:^11.8.1"
-    "@types/node": "npm:^20.12.11"
-    "@typescript-eslint/eslint-plugin": "npm:^7.9.0"
-    "@typescript-eslint/parser": "npm:^7.9.0"
-    dotenv: "npm:^17.2.3"
-    dotenv-cli: "npm:^11.0.0"
-    drizzle-kit: "npm:^0.31.8"
-    drizzle-orm: "npm:^0.45.1"
-    eslint: "npm:^8.57.0"
-    eslint-config-prettier: "npm:^9.1.0"
-    fastify: "npm:^4.27.0"
-    postgres: "npm:^3.4.7"
-    prettier: "npm:^3.2.5"
-    tsx: "npm:^4.10.2"
-    typescript: "npm:^5.4.5"
-    zod: "npm:^4.2.1"
-  languageName: unknown
-  linkType: soft
 
 "@tanstack/match-sorter-utils@npm:^8.19.4":
   version: 8.19.4
@@ -5804,7 +5805,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:^5.4.5, typescript@npm:^5.9.3":
+"typescript@npm:^5.9.3":
   version: 5.9.3
   resolution: "typescript@npm:5.9.3"
   bin:
@@ -5814,33 +5815,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:~5.4.5":
-  version: 5.4.5
-  resolution: "typescript@npm:5.4.5"
-  bin:
-    tsc: bin/tsc
-    tsserver: bin/tsserver
-  checksum: 10c0/2954022ada340fd3d6a9e2b8e534f65d57c92d5f3989a263754a78aba549f7e6529acc1921913560a4b816c46dce7df4a4d29f9f11a3dc0d4213bb76d043251e
-  languageName: node
-  linkType: hard
-
-"typescript@patch:typescript@npm%3A^5.4.5#optional!builtin<compat/typescript>, typescript@patch:typescript@npm%3A^5.9.3#optional!builtin<compat/typescript>":
+"typescript@patch:typescript@npm%3A^5.9.3#optional!builtin<compat/typescript>":
   version: 5.9.3
   resolution: "typescript@patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"
   bin:
     tsc: bin/tsc
     tsserver: bin/tsserver
   checksum: 10c0/ad09fdf7a756814dce65bc60c1657b40d44451346858eea230e10f2e95a289d9183b6e32e5c11e95acc0ccc214b4f36289dcad4bf1886b0adb84d711d336a430
-  languageName: node
-  linkType: hard
-
-"typescript@patch:typescript@npm%3A~5.4.5#optional!builtin<compat/typescript>":
-  version: 5.4.5
-  resolution: "typescript@patch:typescript@npm%3A5.4.5#optional!builtin<compat/typescript>::version=5.4.5&hash=5adc0c"
-  bin:
-    tsc: bin/tsc
-    tsserver: bin/tsserver
-  checksum: 10c0/db2ad2a16ca829f50427eeb1da155e7a45e598eec7b086d8b4e8ba44e5a235f758e606d681c66992230d3fc3b8995865e5fd0b22a2c95486d0b3200f83072ec9
   languageName: node
   linkType: hard
 
@@ -6251,6 +6232,13 @@ __metadata:
   version: 0.1.0
   resolution: "yocto-queue@npm:0.1.0"
   checksum: 10c0/dceb44c28578b31641e13695d200d34ec4ab3966a5729814d5445b194933c096b7ced71494ce53a0e8820685d1d010df8b2422e5bf2cdea7e469d97ffbea306f
+  languageName: node
+  linkType: hard
+
+"zod@npm:^3.23.8":
+  version: 3.25.76
+  resolution: "zod@npm:3.25.76"
+  checksum: 10c0/5718ec35e3c40b600316c5b4c5e4976f7fee68151bc8f8d90ec18a469be9571f072e1bbaace10f1e85cf8892ea12d90821b200e980ab46916a6166a4260a983c
   languageName: node
   linkType: hard
 
