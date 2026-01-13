@@ -3,10 +3,10 @@ import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useMovies } from '../composables/useMovies';
 import MovieCard from '../components/MovieCard.vue';
-import { Search } from 'lucide-vue-next';
 import { getMovieId } from '@/utils/movie.formatters';
 import AppPagination from '@/components/pagination/AppPagination.vue';
 import AppHeader from '@/components/header/AppHeader.vue';
+import MovieSearchBar from '@/components/movieSearch/MovieSearchBar.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -19,13 +19,12 @@ const hasSearched = ref(false);
 const searchYear = ref('');
 
 // Recherche de films
-const onSearch = async () => {
-  if (!searchQuery.value.trim()) return;
-
+const onSearch = ({q, year}: {q:string; year: string}) => {
+  if (!q.trim()) return;
   router.push({
     query: {
-      q: searchQuery.value,
-      year: searchYear.value || undefined,
+      q,
+      year: year || undefined,
       page: 1
     }
   });
@@ -78,11 +77,7 @@ watch(
   <div class="min-h-screen relative bg-[#141414] text-white">
     
     <div v-if="!hasSearched" class="absolute inset-0 h-[80vh] overflow-hidden z-0">
-      <img 
-        src="/hero.jpg" 
-        class="w-full h-full object-cover opacity-40 animate-fade-in"
-        alt="Hero Background"
-      />
+      <img src="/hero.jpg" class="w-full h-full object-cover opacity-40 animate-fade-in" alt="Hero Background" />
       <div class="absolute inset-0 bg-gradient-to-b from-[#141414]/30 via-[#141414]/80 to-[#141414]"></div>
     </div>
 
@@ -90,33 +85,12 @@ watch(
 
       <AppHeader @logo-click="resetSearch" />
 
-      <div class="max-w-2xl mx-auto mb-24 shadow-2xl shadow-black/50 rounded-xl overflow-hidden backdrop-blur-md bg-black/40 border border-white/10">
-        <div class="flex items-center w-full transition-all duration-300 focus-within:bg-white/5">
-          <input 
-            v-model="searchQuery" 
-            @keyup.enter="onSearch"
-            type="text" 
-            placeholder="Titre du film..." 
-            class="flex-1 bg-transparent border-none py-5 px-6 text-xl text-white placeholder-gray-400 outline-none focus:placeholder-gray-200 transition-colors"
-          />
-          <div class="h-8 w-px bg-white/20"></div>
-          <input 
-            v-model="searchYear" 
-            @keyup.enter="onSearch"
-            type="number" 
-            placeholder="Année" 
-            class="w-24 bg-transparent border-none py-5 px-4 text-lg text-center text-white placeholder-gray-400 outline-none focus:placeholder-gray-200 transition-colors"
-          />
-          <button 
-            @click="onSearch"
-            :disabled="isLoading"
-            class="px-8 py-5 bg-red-600 hover:bg-red-700 text-white transition-colors uppercase font-bold tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <span v-if="!isLoading">GO</span>
-            <Search v-else class="animate-spin" :size="20" />
-          </button>
-        </div>
-      </div>
+      <MovieSearchBar 
+        :initial-query="searchQuery"
+        :initial-year="searchYear"
+        :is-loading="isLoading"
+        @search="onSearch"
+      />
 
       <main>
         <div v-if="isLoading" class="flex flex-col items-center justify-center my-20 gap-4">
@@ -131,11 +105,7 @@ watch(
 
         <div v-else-if="movies.length > 0">
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8 justify-items-center animate-fade-in">
-            <MovieCard 
-              v-for="movie in movies" 
-              :key="getMovieId(movie)" 
-              :movie="movie" 
-            />
+            <MovieCard v-for="movie in movies" :key="getMovieId(movie)" :movie="movie" />
           </div>
 
           <AppPagination
