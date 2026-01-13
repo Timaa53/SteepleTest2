@@ -39,7 +39,7 @@ const onSubmit = () => {
         @keyup.enter="onSubmit"
         type="number" 
         placeholder="Année" 
-        class="w-24 bg-transparent border-none py-5 px-4 text-lg text-center text-white placeholder-gray-400 outline-none focus:placeholder-gray-200 transition-colors"
+        class="w-32 bg-transparent border-none py-5 px-4 text-lg text-center text-white placeholder-gray-400 outline-none focus:placeholder-gray-200 transition-colors"
       />
       <button 
         @click="onSubmit"
