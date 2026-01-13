@@ -6,8 +6,7 @@ import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '../../../server/src/router';
 import type { MovieInput } from '../../../server/src/interfaces/types.interface';
 import { useFavorites } from '@/composables/useFavorites';
-import { useNotes } from '@/composables/useNotes'; 
-
+import MovieNote from '@/components/MovieNote.vue';
 import { Loader2, ArrowLeft, Star, Calendar, Heart, Save, Check, Trash2 } from 'lucide-vue-next';
 import { getPosterUrl, formatRating, getYear, getMovieId } from '@/utils/movie.formatters';
 
@@ -19,14 +18,12 @@ const router = useRouter();
 
 // Composables
 const { setFavorite } = useFavorites();
-const { myNote, saveNote, deleteNote, isLoading: isNoteLoading } = useNotes();
 
 const movie = ref<MovieDetail | null>(null);
 const isLoading = ref(true);
 
 const isFavLoading = ref(false);
 const isFav = ref(false);
-const noteSaved = ref(false);
 
 onMounted(async () => {
   const movieId = Number(route.params.id);
@@ -38,7 +35,6 @@ onMounted(async () => {
 
     if(result) {
         isFav.value = result.isFavorite;
-        myNote.value = result.personalNote || ''; 
     }
   } catch (e) {
     console.error("Erreur chargement détail", e);
@@ -74,27 +70,6 @@ const onSetFavorite = async () => {
   } finally {
     isFavLoading.value = false;
   }
-};
-
-// Wrapper de sauvegarde 
-const handleSaveNote = async () => {
-  const payload = getMoviePayload();
-  if (!payload) return;
-
-  noteSaved.value = false;
-  
-  await saveNote(payload);
-
-  noteSaved.value = true;
-  setTimeout(() => noteSaved.value = false, 3000);
-};
-
-// Wrapper de suppression note
-const onDeleteNote = async () => {
-  if (!confirm("Supprimer la note sur ce film ?")) return;
-  
-  const payload = getMoviePayload();
-  if (payload) await deleteNote(payload);
 };
 
 // Bouton retour
@@ -192,44 +167,11 @@ const buttonBack = () => {
               </p>
             </div>
 
-            <div class="pt-6 border-t border-white/10">
-              <h3 class="text-lg font-bold text-gray-400 mb-4 uppercase tracking-wider flex items-center gap-2">
-                Ma Note Personnelle
-                <span v-if="noteSaved" class="text-green-500 text-xs normal-case flex items-center gap-1 animate-pulse">
-                  <Check :size="14" /> Sauvegardé
-                </span>
-              </h3>
-              
-              <div class="relative group">
-                <textarea 
-                  v-model.trim="myNote"
-                  placeholder="Ma note personnelle sur ce film..."
-                  class="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-red-600 focus:bg-white/10 transition-all duration-300 min-h-[120px] resize-none"
-                ></textarea>
+            <MovieNote 
+              :movie="movie" 
+              :initial-note="movie.personalNote"
+            />
 
-                <div class="absolute bottom-4 right-4 flex items-center gap-2">
-                  <button 
-                    v-if="myNote.trim().length > 0"
-                    @click="onDeleteNote"
-                    :disabled="isNoteLoading"
-                    class="p-2.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-500 transition-all duration-300"
-                    title="Supprimer ma note"
-                  >
-                    <Trash2 :size="18" />
-                  </button>
-
-                  <button 
-                    @click="handleSaveNote"
-                    :disabled="isNoteLoading"
-                    class="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-red-900/20"
-                  >
-                    <Loader2 v-if="isNoteLoading" class="animate-spin" :size="16" />
-                    <Save v-else :size="16" />
-                    {{ isNoteLoading ? 'Sauvegarde...' : 'Enregistrer' }}
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
